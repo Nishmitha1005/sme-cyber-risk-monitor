@@ -1,9 +1,0 @@
-target/
-data/
-screenshots/
-.git/
-.mvn/
-*.log
-*.bak
-.idea/
-*.iml
