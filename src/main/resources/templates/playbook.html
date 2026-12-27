@@ -87,6 +87,28 @@ add_header Referrer-Policy "strict-origin-when-cross-origin" always;</pre>
                 </div>
             </div>
 
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 space-y-3 md:col-span-2">
+                <div class="flex items-center space-x-2">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm">5</span>
+                    <h2 class="text-base font-bold text-slate-900">Fix SSL/TLS Certificate Failures (Expiry, Self-Signed, SAN Mismatch &amp; Weak Ciphers)</h2>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    <strong>The Problem:</strong> Expired certificates, self-signed CAs, domain/SAN mismatches, or legacy TLS 1.0/1.1 protocols trigger browser security blocks and allow man-in-the-middle interception.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <div class="text-[11px] font-bold text-slate-700 uppercase mb-1">Auto-Renew Trusted Cert with Certbot (SAN Included):</div>
+                        <pre class="bg-slate-900 text-emerald-400 p-2.5 rounded font-mono text-[11px] overflow-x-auto">sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
+sudo certbot renew --dry-run</pre>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <div class="text-[11px] font-bold text-slate-700 uppercase mb-1">Disable Legacy SSLv3 / TLS 1.0 / TLS 1.1 in Nginx:</div>
+                        <pre class="bg-slate-900 text-emerald-400 p-2.5 rounded font-mono text-[11px] overflow-x-auto">ssl_protocols TLSv1.2 TLSv1.3;
+ssl_prefer_server_ciphers on;</pre>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
     </main>

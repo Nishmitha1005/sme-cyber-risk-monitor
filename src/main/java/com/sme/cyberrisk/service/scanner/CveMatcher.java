@@ -2,9 +2,10 @@ package com.sme.cyberrisk.service.scanner;
 
 import com.sme.cyberrisk.model.Finding;
 import com.sme.cyberrisk.model.FindingCategory;
-import com.sme.cyberrisk.model.Severity;
 import com.sme.cyberrisk.model.VulnerabilityInfo;
 import com.sme.cyberrisk.repository.VulnerabilityInfoRepository;
+import com.sme.cyberrisk.service.NvdThreatIntelService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -13,9 +14,18 @@ import java.util.*;
 public class CveMatcher {
 
     private final VulnerabilityInfoRepository vulnRepo;
+    private final NvdThreatIntelService nvdThreatIntelService;
+
+    private static final List<String> TRACKED_PRODUCTS = List.of("Apache", "nginx", "OpenSSH", "IIS", "PHP", "Tomcat", "Log4j");
+
+    @Autowired
+    public CveMatcher(VulnerabilityInfoRepository vulnRepo, NvdThreatIntelService nvdThreatIntelService) {
+        this.vulnRepo = vulnRepo;
+        this.nvdThreatIntelService = nvdThreatIntelService;
+    }
 
     public CveMatcher(VulnerabilityInfoRepository vulnRepo) {
-        this.vulnRepo = vulnRepo;
+        this(vulnRepo, null);
     }
 
     public List<Finding> matchBanners(String serverBanner, List<Integer> openPorts) {
@@ -24,17 +34,34 @@ public class CveMatcher {
 
         String lowerBanner = serverBanner != null ? serverBanner.toLowerCase() : "";
 
-        // Query database CVE catalog
+        // If a known web/server product banner is detected, enrich cache from NIST NVD (with fast H2 cache & offline fallback)
+        if (nvdThreatIntelService != null && !lowerBanner.isBlank() && !lowerBanner.equals("none")) {
+            for (String product : TRACKED_PRODUCTS) {
+                if (lowerBanner.contains(product.toLowerCase())) {
+                    nvdThreatIntelService.syncKeyword(product, false);
+                }
+            }
+        }
+
+        // Query database CVE catalog (offline seed + cached NIST NVD entries)
         List<VulnerabilityInfo> allVulns = vulnRepo.findAll();
+        Set<String> emittedCveIds = new HashSet<>();
 
         for (VulnerabilityInfo v : allVulns) {
             boolean matched = false;
 
-            if (lowerBanner.contains(v.getComponent().toLowerCase())) {
+            if (!lowerBanner.isBlank() && !lowerBanner.equals("none")
+                && lowerBanner.contains(v.getComponent().toLowerCase())) {
                 if (v.getAffectedVersionRegex() == null || v.getAffectedVersionRegex().isBlank()) {
                     matched = true;
-                } else if (lowerBanner.matches(".*" + v.getAffectedVersionRegex() + ".*")) {
-                    matched = true;
+                } else {
+                    try {
+                        if (lowerBanner.matches(".*" + v.getAffectedVersionRegex() + ".*")) {
+                            matched = true;
+                        }
+                    } catch (Exception ignored) {
+                        matched = true;
+                    }
                 }
             }
 
@@ -51,11 +78,12 @@ public class CveMatcher {
                 }
             }
 
-            if (matched) {
+            if (matched && emittedCveIds.add(v.getCveId())) {
+                String sourceBadge = "NIST_NVD_API".equals(v.getSource()) ? " [NIST NVD]" : "";
                 Finding f = new Finding(
                     FindingCategory.VULNERABILITY_CVE,
                     v.getSeverity(),
-                    "[" + v.getCveId() + "] " + v.getTitle(),
+                    "[" + v.getCveId() + "] " + v.getTitle() + sourceBadge,
                     "CVSS: " + v.getCvssScore() + " (" + v.getSeverity().getLabel() + ") - " + v.getDescription(),
                     v.getRemediation(),
                     "20 mins"

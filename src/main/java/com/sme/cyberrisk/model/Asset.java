@@ -1,5 +1,7 @@
 package com.sme.cyberrisk.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import java.time.LocalDateTime;
@@ -8,6 +10,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "assets")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Asset {
 
     @Id
@@ -45,6 +48,7 @@ public class Asset {
 
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("scanDate DESC")
     private List<ScanResult> scanResults = new ArrayList<>();

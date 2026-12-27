@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{layout/base :: head('NIST CSF Compliance')}"></head>
 <body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen font-sans antialiased">
     <header th:replace="~{layout/base :: navbar}"></header>
@@ -60,7 +60,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center space-x-1 shrink-0 bg-slate-100 p-1 rounded-lg">
+                <div sec:authorize="hasRole('ADMIN')" class="flex items-center space-x-1 shrink-0 bg-slate-100 p-1 rounded-lg">
                     <form th:action="@{/compliance/update}" method="post" class="inline">
                         <input type="hidden" name="id" th:value="${item.id}">
                         <input type="hidden" name="status" value="IMPLEMENTED">
@@ -88,6 +88,11 @@
                             Not Implemented
                         </button>
                     </form>
+                </div>
+                <div sec:authorize="!hasRole('ADMIN')" class="shrink-0">
+                    <span class="px-3 py-1.5 rounded-md text-xs font-bold uppercase"
+                          th:classappend="${item.status == 'IMPLEMENTED'} ? 'bg-emerald-100 text-emerald-800' : (${item.status == 'PARTIAL'} ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800')"
+                          th:text="${item.status.replace('_', ' ')}">IMPLEMENTED</span>
                 </div>
             </div>
         </div>

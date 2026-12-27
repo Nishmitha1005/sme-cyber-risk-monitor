@@ -1,111 +1,104 @@
-# Small and Medium Enterprises (SME) Cybersecurity Risk Monitor
+# Small and Medium Enterprises (SME) Cybersecurity Risk Monitor (v2.0 — Complete)
 
-An enterprise-ready, lightweight **Cybersecurity Posture & Risk Monitoring Platform** designed specifically for Small and Medium Enterprises (SMEs). Built with **Java 21 (LTS)** and **Spring Boot 3.3.4**, featuring an embedded zero-configuration **H2 Database** and a responsive modern dashboard (**Thymeleaf + Tailwind CSS + Chart.js**).
+An enterprise-ready, lightweight **Cybersecurity Posture, Continuous Monitoring & Risk Management Platform** designed specifically for Small and Medium Enterprises (SMEs). Built with **Java 21 (LTS)**, **Spring Boot 3.3.4**, **Spring Security 6 (RBAC)**, **Spring Data JPA**, embedded **H2 Database**, **Thymeleaf + Tailwind CSS + Chart.js**, and **Docker**.
 
 ---
 
 ## 🎯 The SME Cybersecurity Problem
 
 SMEs face an asymmetrical cybersecurity landscape:
-1. **Targeted Attacks**: Over 43% of cyberattacks hit small businesses—primarily through **Business Email Compromise (BEC)**, **exposed Remote Desktop (RDP 3389)**, **WannaCry/EternalBlue SMB (445)**, and **unpatched web services**.
-2. **Resource Constraints**: SMEs lack dedicated Security Operations Centers (SOCs) or multi-thousand-dollar SIEM licenses (Splunk, Tenable, Qualys).
-3. **Complex Compliance**: Insurance providers and clients demand proof of compliance with standards like **NIST CSF 2.0** or **CIS Controls**.
+1. **Targeted Attacks**: Over 43% of cyberattacks hit small businesses—primarily through **Business Email Compromise (BEC)**, **exposed Remote Desktop (RDP 3389)**, **WannaCry/EternalBlue SMB (445)**, **SSL/TLS misconfigurations**, and **unpatched web services**.
+2. **Resource Constraints**: SMEs lack dedicated Security Operations Centers (SOCs) or expensive enterprise SIEM licenses (Splunk, Tenable, Qualys).
+3. **Complex Compliance**: Insurance providers and enterprise clients demand proof of compliance with **NIST CSF 2.0** or **CIS Controls**.
 
-This application solves these challenges by providing automated, non-intrusive auditing, actionable plain-English remediation guides, and instant executive reporting.
-
----
-
-## 🚀 Key Features
-
-### 1. 🛡️ Executive Posture & Risk Dashboard
-- **Cyber Health Score (0 - 100)** and Posture Letter Grade (**A+, A, B, C, D, F**).
-- **Threat Vector Risk Distribution Chart**: Network Ports, SSL/TLS, Security Headers, Email Spoofing, and CVE Correlation.
-- **NIST CSF Framework Compliance Gauge** (Identify, Protect, Detect, Respond, Recover).
-- **High-Priority Security Alerts** & **SME Quick Wins** (&le; 10 mins fix time).
-
-### 2. 🔍 Multi-Vector Automated Security Auditor
-- **Port & Service Scanner**: Safely checks 15 critical ports (FTP 21, SSH 22, Telnet 23, SMTP 25, HTTP 80, POP3 110, IMAP 143, HTTPS 443, SMB 445, MSSQL 1433, MySQL 3306, RDP 3389, Postgres 5432, Alt-Web 8080, MongoDB 27017).
-- **SSL/TLS Cryptographic Inspector**: Validates X.509 certificate chains, expiration countdown, protocol security (TLS 1.3 vs deprecated SSLv3/TLS 1.0), and CA trust.
-- **HTTP Security Headers Auditor**: Checks for `Strict-Transport-Security` (HSTS), `Content-Security-Policy` (CSP), `X-Frame-Options` (Clickjacking), `X-Content-Type-Options`, `Referrer-Policy`, and server version disclosure.
-- **Email Spoofing & Phishing Defense (DNS Analyzer)**: Audits live DNS TXT records for SPF (`v=spf1`) and DMARC (`v=DMARC1; p=reject|quarantine|none`) to combat invoice fraud.
-- **Vulnerability & CVE Matcher**: Correlates detected software versions against curated CVE records (e.g. OpenSSH regreSSHion, Log4Shell, Apache path traversal, BlueKeep).
-
-### 3. 📋 NIST CSF 2.0 & CIS Controls Self-Assessment
-- 13 weighted, practical controls across the 5 NIST CSF functions.
-- Interactive status selector (**Implemented**, **Partial**, **Not Implemented**) with instant risk score recalculation.
-
-### 4. 📖 Actionable SME Remediation Playbook
-- Plain-English copy-paste recipes for:
-  - Adding DMARC & SPF DNS TXT records.
-  - Blocking exposed RDP 3389 and SMB 445.
-  - Enabling HSTS & CSP in Nginx and Apache.
-  - Deploying the 3-2-1 Ransomware-Proof Immutable Backup strategy.
-
-### 5. 📄 Executive Risk Posture Report (Print / PDF)
-- Formal assessment report formatted for SME directors, board meetings, and cyber insurance underwriters.
-- Built-in `@media print` styling for 1-click **"Print / Save as PDF"**.
+This platform delivers automated non-intrusive scanning, live NIST NVD CVE intelligence, 5-vector SSL failure diagnostics, role-based access control, scheduled continuous monitoring with trend charts, and plain-English executive reporting.
 
 ---
 
-## 🏗️ Technology Stack
+## 🚀 Complete Feature Set (Phase-1 + Phase-2)
 
-| Component | Technology | Rationale |
-| :--- | :--- | :--- |
-| **Language** | Java 21 (LTS) | Modern Java records, concurrency, and pattern matching. |
-| **Framework** | Spring Boot 3.3.4 | Rock-solid enterprise standard for MVC and REST. |
-| **Persistence** | Spring Data JPA / Hibernate | Clean Object-Relational Mapping. |
-| **Database** | H2 Embedded Database | Zero setup required; file-based persistence in `./data/smedb`. |
-| **Frontend** | Thymeleaf + Tailwind CSS + Chart.js | Modern, clean dashboard without complex Node.js build pipelines. |
-| **Icons** | FontAwesome 6 | Professional security dashboard iconography. |
-| **Build Tool** | Apache Maven | Standard dependency and packaging lifecycle. |
+### 1. 🔐 Role-Based Access Control (Spring Security 6 + BCrypt)
+- **`ROLE_ADMIN` (`admin` / `admin123`)**: Full access to register/delete assets, execute security audits, update NIST CSF controls, sync live NIST NVD CVEs, manage scheduled scans, acknowledge alerts, and inspect H2 DB.
+- **`ROLE_OWNER` (`owner` / `owner123`)**: Executive read-only view for business owners, board members, and cyber insurers—access dashboards, trendlines, playbooks, and printable PDF reports while preventing accidental mutations.
+
+### 2. 🛡️ Executive Posture Dashboard & Historical Trendlines
+- **Cyber Health Score (0 – 100)** and Posture Letter Grade (**A+, A, B, C, D, F**).
+- **30-Day Historical Health & Compliance Trendline** (Chart.js line chart updated automatically by scheduled & manual audits).
+- **Live SME Threat Vector Risk Distribution** computed directly from active findings across all 5 categories.
+- **NIST CSF 2.0 Compliance Gauge** (Identify, Protect, Detect, Respond, Recover).
+
+### 3. 🔍 Multi-Vector Automated Security Auditor + 5-Vector SSL Failure Analysis
+- **Parallel Network Port Scanner**: Non-intrusive concurrent TCP probes across 15 high-risk SME ports (RDP 3389, SMB 445, FTP 21, Telnet 23, SSH 22, MSSQL 1433, MySQL 3306, Postgres 5432, MongoDB 27017, HTTP/HTTPS, etc.).
+- **5-Vector SSL/TLS Failure Diagnostics**: Diagnoses certificate expiration, self-signed/untrusted CAs, hostname/SAN mismatch, weak cryptographic signatures (SHA-1/MD5) & short RSA keys (<2048 bits), deprecated protocols (SSLv3/TLS 1.0/1.1), and handshake/timeout/closed-port failures.
+- **HTTP Security Headers Auditor**: Checks HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, and server version banner leakage.
+- **Resilient Email Spoofing Defense (DNS Analyzer)**: Queries system DNS first (with Cloudflare `1.1.1.1` and Google `8.8.8.8` fallbacks) plus RFC 7489 apex domain fallback for SPF and DMARC (`p=reject`/`p=quarantine`/`p=none`).
+- **Live NIST NVD REST API 2.0 CVE Matcher**: Queries the NIST National Vulnerability Database API 2.0 for CVSS v3.1 vulnerabilities, caches results in embedded H2, and falls back seamlessly to the curated offline catalog when air-gapped.
+
+### 4. ⏰ Automated Continuous Monitoring & Security Alerts
+- **Spring `@Scheduled` Nightly Audits**: Configurable cron schedule (`sme.scheduler.cron`) with Pause/Resume and on-demand trigger controls in `/alerts`.
+- **Automated Threshold & Critical Alerts**: Logs and dispatches alerts whenever CRITICAL exposures appear or asset health drops below threshold (`sme.alerts.health-threshold=70`).
+
+### 5. 📋 NIST CSF 2.0 Compliance, Remediation Playbook & Executive Report
+- Interactive 13-control NIST CSF 2.0 assessment with instant risk score & trend recalculation.
+- Copy-paste remediation recipes (Nginx/Apache headers, DNS SPF/DMARC records, firewall rules, 3-2-1 immutable backups).
+- Print-ready Executive Risk Posture Report (`/report`) with `@media print` styling for 1-click PDF export.
 
 ---
 
 ## 💻 How to Run the Application
 
 ### Option A: 1-Click Batch Script (Windows)
-Double-click or run:
 ```cmd
 run.bat
 ```
-This automatically sets up `JAVA_HOME` and launches the application on port **8085**.
 
-### Option B: Maven Wrapper (Command Line)
+### Option B: Maven Wrapper
 ```cmd
 mvnw.cmd spring-boot:run
 ```
 
-### Option C: Run Packaged Executable JAR
-```cmd
-java -jar target/sme-cyber-risk-monitor-1.0.0.jar
+### Option C: Docker & Docker Compose (Production Container)
+```bash
+docker compose up --build -d
 ```
+Data persists automatically in `./data:/app/data`.
+
+---
+
+## 🔑 Default Demo Login Credentials
+
+Open **[http://localhost:8085/login](http://localhost:8085/login)**:
+
+| Role | Username | Password | Permissions |
+| :--- | :--- | :--- | :--- |
+| **IT Security Admin** | `admin` | `admin123` | Full control (Scan, Asset CRUD, Compliance Edit, NVD Sync, Alerts, H2 Console) |
+| **SME Business Owner** | `owner` | `owner123` | Executive Read-Only (Dashboard, Trends, Playbook, Printable PDF Report) |
 
 ---
 
 ## 🌐 Application URL Directory
 
-Once started, open your web browser to:
-
-| Page / Tool | URL | Description |
+| Page / Endpoint | URL | Description |
 | :--- | :--- | :--- |
-| **Dashboard** | `http://localhost:8085/` | Main SME security posture & risk dashboard. |
-| **Asset Inventory** | `http://localhost:8085/assets` | Register, manage, and audit digital assets. |
-| **NIST CSF Compliance** | `http://localhost:8085/compliance` | Interactive cyber hygiene self-assessment. |
-| **Remediation Playbook** | `http://localhost:8085/playbook` | Step-by-step copy-paste fix instructions. |
-| **Executive Report** | `http://localhost:8085/report` | Printable executive summary report. |
-| **REST API Stats** | `http://localhost:8085/api/v1/stats` | JSON endpoint for programmatic integration. |
-| **H2 Database Console** | `http://localhost:8085/h2-console` | JDBC URL: `jdbc:h2:file:./data/smedb`, User: `sa`, Password: (empty). |
+| **Sign In** | `http://localhost:8085/login` | Role-based authentication portal with quick-fill demo accounts. |
+| **Dashboard** | `http://localhost:8085/dashboard` | Executive health score, 30-day trendline, live vector chart & inventory. |
+| **Asset Inventory** | `http://localhost:8085/assets` | Register, audit, inspect SSL failure diagnostics, and manage assets. |
+| **NIST CSF Audit** | `http://localhost:8085/compliance` | Interactive 13-control NIST CSF 2.0 cyber hygiene assessment. |
+| **Alerts & NVD Intel** | `http://localhost:8085/alerts` | Security alerts, `@Scheduled` automation controls, and live NIST NVD sync. |
+| **Remediation Playbook** | `http://localhost:8085/playbook` | Plain-English copy-paste security hardening guides. |
+| **Executive Report** | `http://localhost:8085/report` | Board & cyber-insurance printable summary report. |
+| **REST API** | `http://localhost:8085/api/v1/stats` | JSON API (`/stats`, `/assets`, `/trends`, `/alerts`, `/scheduler/status`). |
+| **H2 Console (Admin)** | `http://localhost:8085/h2-console` | JDBC URL: `jdbc:h2:file:./data/smedb;AUTO_SERVER=TRUE`, User: `sa`. |
 
 ---
 
-## 🧪 Automated Testing
+## 🧪 Automated Testing & JaCoCo Code Coverage
 
-Run the automated test suite with:
+Run the full JUnit 5 + Spring Security MockMvc test suite and generate the JaCoCo coverage report:
 ```cmd
 mvnw.cmd test
 ```
-Tests cover:
-- Composite risk scoring algorithms and category weightings.
-- Criticality multiplier impact on high-priority assets.
-- Asset hostname cleaning and URL normalization.
-- Letter grade classification logic (A+ to F).
+Open the generated JaCoCo HTML coverage report at:
+```text
+target/site/jacoco/index.html
+```

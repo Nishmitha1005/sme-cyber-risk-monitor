@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{layout/base :: head(${asset.name})}"></head>
 <body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen font-sans antialiased">
     <header th:replace="~{layout/base :: navbar}"></header>
@@ -24,12 +24,15 @@
                 <p class="text-sm font-mono text-indigo-700 mt-1" th:text="${asset.target}">example.com</p>
             </div>
             <div class="flex items-center space-x-3">
-                <form th:action="@{'/scan/run/' + ${asset.id}}" method="post">
+                <form sec:authorize="hasRole('ADMIN')" th:action="@{'/scan/run/' + ${asset.id}}" method="post">
                     <button type="submit" class="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm transition cursor-pointer">
                         <i class="fa-solid fa-bolt"></i>
                         <span>Run Full Security Audit Now</span>
                     </button>
                 </form>
+                <span sec:authorize="!hasRole('ADMIN')" class="text-xs bg-slate-100 text-slate-500 px-3 py-2 rounded-lg border border-slate-200 font-semibold">
+                    <i class="fa-solid fa-eye mr-1"></i> Read-Only Executive View
+                </span>
             </div>
         </div>
 
@@ -88,6 +91,40 @@
                     </span>
                 </div>
                 <div class="mt-2 text-[11px] font-mono text-slate-400 truncate" th:text="'DMARC: ' + ${latestScan.dmarcRecord != null ? latestScan.dmarcRecord : 'Missing'}">v=DMARC1...</div>
+            </div>
+        </div>
+
+        <!-- Phase-2: SSL/TLS Cryptographic & 5-Vector Failure Diagnostics Panel -->
+        <div th:if="${!scanHistory.isEmpty()}" th:with="latestScan=${scanHistory[0]}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
+                <h2 class="font-bold text-slate-900 text-sm flex items-center space-x-2">
+                    <i class="fa-solid fa-shield-halved text-indigo-600"></i>
+                    <span>SSL/TLS Cryptographic &amp; Failure Root-Cause Analysis</span>
+                </h2>
+                <span class="text-xs px-2.5 py-0.5 rounded-full font-mono font-bold"
+                      th:classappend="${latestScan.sslFailureCategory == null or latestScan.sslFailureCategory == 'NONE'} ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'"
+                      th:text="'Diagnosis: ' + (${latestScan.sslFailureCategory != null ? latestScan.sslFailureCategory : (latestScan.sslValid ? 'NONE' : 'FAILURE_DETECTED')})">Diagnosis: NONE</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 text-xs">
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <span class="text-slate-400 block mb-1">Certificate Authority (Issuer)</span>
+                    <span class="font-semibold text-slate-800 block truncate" th:title="${latestScan.sslIssuer}" th:text="${latestScan.sslIssuer != null ? latestScan.sslIssuer : 'N/A'}">Let's Encrypt</span>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <span class="text-slate-400 block mb-1">Protocol &amp; Signature Algorithm</span>
+                    <span class="font-mono font-bold text-slate-800 block truncate"
+                          th:text="(${latestScan.sslProtocol != null ? latestScan.sslProtocol : 'N/A'}) + ' / ' + (${latestScan.sslSignatureAlgorithm != null ? latestScan.sslSignatureAlgorithm : 'N/A'})">TLSv1.3 / SHA256withRSA</span>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <span class="text-slate-400 block mb-1">Public Key Strength</span>
+                    <span class="font-mono font-bold text-slate-800"
+                          th:text="${latestScan.sslKeyBits != null and latestScan.sslKeyBits > 0 ? latestScan.sslKeyBits + '-bit Key' : 'N/A'}">2048-bit Key</span>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <span class="text-slate-400 block mb-1">Root Cause Summary</span>
+                    <span class="text-slate-700 leading-snug block"
+                          th:text="${latestScan.sslRootCause != null ? latestScan.sslRootCause : 'Re-run audit to capture full 5-vector SSL diagnostics.'}">Chain Verified</span>
+                </div>
             </div>
         </div>
 

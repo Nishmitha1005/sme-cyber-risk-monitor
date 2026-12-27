@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - SME Cyber Risk Monitor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-950 min-h-screen flex items-center justify-center p-4 font-sans antialiased">
+
+    <div class="max-w-md w-full space-y-6">
+        <!-- Brand Header -->
+        <div class="text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-xl shadow-indigo-500/30 mb-4">
+                <i class="fa-solid fa-shield-halved text-2xl"></i>
+            </div>
+            <h1 class="text-2xl font-black text-white tracking-tight">SME CyberRisk Monitor</h1>
+            <p class="text-xs text-slate-400 mt-1">Role-Based Cybersecurity Posture & Attack Surface Management</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="bg-white rounded-2xl shadow-2xl p-7 border border-slate-200 space-y-5">
+            <div th:if="${param.error}" class="bg-red-50 border-l-4 border-red-500 p-3 rounded-r text-xs text-red-700 flex items-center space-x-2">
+                <i class="fa-solid fa-circle-exclamation text-red-500"></i>
+                <span>Invalid username or password. Please try again.</span>
+            </div>
+            <div th:if="${param.logout}" class="bg-emerald-50 border-l-4 border-emerald-500 p-3 rounded-r text-xs text-emerald-700 flex items-center space-x-2">
+                <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                <span>You have been securely signed out.</span>
+            </div>
+
+            <form th:action="@{/login}" method="post" class="space-y-4">
+                <div>
+                    <label for="username" class="block text-xs font-bold uppercase text-slate-600">Username</label>
+                    <div class="mt-1 relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user text-xs"></i>
+                        </span>
+                        <input id="username" name="username" type="text" required autofocus
+                               placeholder="Enter username (e.g. admin)"
+                               class="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="password" class="block text-xs font-bold uppercase text-slate-600">Password</label>
+                    <div class="mt-1 relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                            <i class="fa-solid fa-lock text-xs"></i>
+                        </span>
+                        <input id="password" name="password" type="password" required
+                               placeholder="Enter password"
+                               class="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm py-2.5 rounded-lg shadow-md transition flex items-center justify-center space-x-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Sign In Securely</span>
+                </button>
+            </form>
+
+            <!-- Role-Based Demo Quick-Fill Credentials -->
+            <div class="pt-4 border-t border-slate-100">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5 text-center">Quick-Fill Demo Role Accounts</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="fillCredentials('admin', 'admin123')"
+                            class="p-2.5 rounded-lg border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-left transition cursor-pointer">
+                        <div class="text-xs font-bold text-indigo-800 flex items-center justify-between">
+                            <span>IT Admin</span>
+                            <span class="text-[10px] px-1.5 py-0.5 bg-indigo-600 text-white rounded">FULL</span>
+                        </div>
+                        <div class="text-[11px] font-mono text-slate-600 mt-1">admin / admin123</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">Scan, CRUD, NVD, DB</div>
+                    </button>
+
+                    <button type="button" onclick="fillCredentials('owner', 'owner123')"
+                            class="p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-left transition cursor-pointer">
+                        <div class="text-xs font-bold text-emerald-800 flex items-center justify-between">
+                            <span>SME Owner</span>
+                            <span class="text-[10px] px-1.5 py-0.5 bg-emerald-600 text-white rounded">VIEW</span>
+                        </div>
+                        <div class="text-[11px] font-mono text-slate-600 mt-1">owner / owner123</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">Dashboard, Reports</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-center text-xs text-slate-500">
+            Protected by Spring Security 6 &amp; BCrypt &bull; NIST CSF 2.0 Baseline
+        </p>
+    </div>
+
+    <script>
+        function fillCredentials(user, pass) {
+            document.getElementById('username').value = user;
+            document.getElementById('password').value = pass;
+        }
+    </script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 package com.sme.cyberrisk.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -7,12 +8,14 @@ import java.util.List;
 
 @Entity
 @Table(name = "scan_results")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class ScanResult {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "asset_id", nullable = false)
     private Asset asset;
@@ -32,6 +35,15 @@ public class ScanResult {
     private String sslIssuer;
 
     private String sslProtocol;
+
+    private String sslFailureCategory; // NONE, CERTIFICATE_EXPIRED, SELF_SIGNED, HOSTNAME_MISMATCH, WEAK_CRYPTO, DEPRECATED_PROTOCOL, HANDSHAKE_FAILURE, TIMEOUT, PORT_CLOSED
+
+    @Column(length = 1000)
+    private String sslRootCause;
+
+    private String sslSignatureAlgorithm;
+
+    private Integer sslKeyBits;
 
     @Column(length = 1000)
     private String missingHeaders;
@@ -85,6 +97,18 @@ public class ScanResult {
 
     public String getSslProtocol() { return sslProtocol; }
     public void setSslProtocol(String sslProtocol) { this.sslProtocol = sslProtocol; }
+
+    public String getSslFailureCategory() { return sslFailureCategory; }
+    public void setSslFailureCategory(String sslFailureCategory) { this.sslFailureCategory = sslFailureCategory; }
+
+    public String getSslRootCause() { return sslRootCause; }
+    public void setSslRootCause(String sslRootCause) { this.sslRootCause = sslRootCause; }
+
+    public String getSslSignatureAlgorithm() { return sslSignatureAlgorithm; }
+    public void setSslSignatureAlgorithm(String sslSignatureAlgorithm) { this.sslSignatureAlgorithm = sslSignatureAlgorithm; }
+
+    public Integer getSslKeyBits() { return sslKeyBits; }
+    public void setSslKeyBits(Integer sslKeyBits) { this.sslKeyBits = sslKeyBits; }
 
     public String getMissingHeaders() { return missingHeaders; }
     public void setMissingHeaders(String missingHeaders) { this.missingHeaders = missingHeaders; }

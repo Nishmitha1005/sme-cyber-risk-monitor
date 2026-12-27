@@ -3,6 +3,7 @@ package com.sme.cyberrisk.config;
 import com.sme.cyberrisk.model.*;
 import com.sme.cyberrisk.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -15,21 +16,36 @@ public class DataSeeder implements CommandLineRunner {
     private final ComplianceItemRepository complianceRepo;
     private final VulnerabilityInfoRepository vulnRepo;
     private final ScanResultRepository scanRepo;
+    private final AppUserRepository userRepo;
+    private final PostureSnapshotRepository snapshotRepo;
+    private final SecurityAlertRepository alertRepo;
+    private final PasswordEncoder passwordEncoder;
 
     public DataSeeder(
         AssetRepository assetRepo,
         ComplianceItemRepository complianceRepo,
         VulnerabilityInfoRepository vulnRepo,
-        ScanResultRepository scanRepo
+        ScanResultRepository scanRepo,
+        AppUserRepository userRepo,
+        PostureSnapshotRepository snapshotRepo,
+        SecurityAlertRepository alertRepo,
+        PasswordEncoder passwordEncoder
     ) {
         this.assetRepo = assetRepo;
         this.complianceRepo = complianceRepo;
         this.vulnRepo = vulnRepo;
         this.scanRepo = scanRepo;
+        this.userRepo = userRepo;
+        this.snapshotRepo = snapshotRepo;
+        this.alertRepo = alertRepo;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public void run(String... args) {
+        if (userRepo.count() == 0) {
+            seedUsers();
+        }
         if (complianceRepo.count() == 0) {
             seedComplianceItems();
         }
@@ -39,6 +55,30 @@ public class DataSeeder implements CommandLineRunner {
         if (assetRepo.count() == 0) {
             seedSampleAssetsAndScans();
         }
+        if (snapshotRepo.count() == 0) {
+            seedPostureHistory();
+        }
+        if (alertRepo.count() == 0) {
+            seedInitialAlerts();
+        }
+    }
+
+    private void seedUsers() {
+        AppUser admin = new AppUser(
+            "admin",
+            passwordEncoder.encode("admin123"),
+            "IT Security Administrator",
+            "ADMIN",
+            "admin@sme-company.local"
+        );
+        AppUser owner = new AppUser(
+            "owner",
+            passwordEncoder.encode("owner123"),
+            "SME Business Owner",
+            "OWNER",
+            "owner@sme-company.local"
+        );
+        userRepo.saveAll(List.of(admin, owner));
     }
 
     private void seedComplianceItems() {
@@ -150,6 +190,10 @@ public class DataSeeder implements CommandLineRunner {
         scan1.setSslDaysRemaining(45);
         scan1.setSslIssuer("CN=DigiCert Global Root CA");
         scan1.setSslProtocol("TLSv1.3");
+        scan1.setSslFailureCategory("NONE");
+        scan1.setSslRootCause("Certificate chain valid (TLSv1.3, SHA256withRSA, 2048-bit key).");
+        scan1.setSslSignatureAlgorithm("SHA256withRSA");
+        scan1.setSslKeyBits(2048);
         scan1.setMissingHeaders("Strict-Transport-Security, Content-Security-Policy");
         scan1.setSpfRecord("v=spf1 include:_spf.google.com ~all");
         scan1.setDmarcRecord("v=DMARC1; p=none; rua=mailto:dmarc@example.com");
@@ -199,6 +243,10 @@ public class DataSeeder implements CommandLineRunner {
         scan2.setSslDaysRemaining(0);
         scan2.setSslIssuer("N/A");
         scan2.setSslProtocol("N/A");
+        scan2.setSslFailureCategory("PORT_CLOSED");
+        scan2.setSslRootCause("HTTPS port 443 is inactive on internal gateway; plain HTTP port 80 is exposed.");
+        scan2.setSslSignatureAlgorithm("N/A");
+        scan2.setSslKeyBits(0);
         scan2.setMissingHeaders("N/A (Internal Gateway)");
         scan2.setSpfRecord("N/A (IP Address)");
         scan2.setDmarcRecord("N/A (IP Address)");
@@ -243,6 +291,10 @@ public class DataSeeder implements CommandLineRunner {
         scan3.setSslDaysRemaining(112);
         scan3.setSslIssuer("CN=Let's Encrypt Authority X3");
         scan3.setSslProtocol("TLSv1.3");
+        scan3.setSslFailureCategory("NONE");
+        scan3.setSslRootCause("Certificate chain valid (TLSv1.3, SHA256withECDSA, 256-bit ECDSA key).");
+        scan3.setSslSignatureAlgorithm("SHA256withECDSA");
+        scan3.setSslKeyBits(256);
         scan3.setMissingHeaders("Referrer-Policy");
         scan3.setSpfRecord("v=spf1 include:_spf.google.com ~all");
         scan3.setDmarcRecord("v=DMARC1; p=reject; rua=mailto:dmarc@example.com");
@@ -257,5 +309,36 @@ public class DataSeeder implements CommandLineRunner {
             "Add HTTP header: Referrer-Policy: strict-origin-when-cross-origin", "5 mins"));
 
         scanRepo.save(scan3);
+    }
+
+    private void seedPostureHistory() {
+        LocalDateTime now = LocalDateTime.now();
+        List<PostureSnapshot> history = List.of(
+            new PostureSnapshot(now.minusDays(28), 54, 46, 38, 4, 5, 3, "SEEDED"),
+            new PostureSnapshot(now.minusDays(23), 58, 42, 42, 3, 4, 3, "SCHEDULED"),
+            new PostureSnapshot(now.minusDays(18), 63, 37, 46, 3, 3, 3, "SCHEDULED"),
+            new PostureSnapshot(now.minusDays(13), 68, 32, 50, 2, 3, 3, "SCHEDULED"),
+            new PostureSnapshot(now.minusDays(8),  72, 28, 54, 2, 2, 3, "SCHEDULED"),
+            new PostureSnapshot(now.minusDays(3),  75, 25, 58, 2, 1, 3, "SCHEDULED")
+        );
+        snapshotRepo.saveAll(history);
+    }
+
+    private void seedInitialAlerts() {
+        SecurityAlert alert1 = new SecurityAlert(
+            Severity.CRITICAL,
+            "Exposed RDP (3389) & SMB (445) on Branch Office Gateway",
+            "Scheduled perimeter audit detected high-risk ransomware entry ports on 192.168.1.100. Immediate firewall remediation advised.",
+            "Branch Office Gateway",
+            "EMAIL_DISPATCHED"
+        );
+        SecurityAlert alert2 = new SecurityAlert(
+            Severity.MEDIUM,
+            "DMARC Policy Monitoring Only (p=none) on Corporate Web & Domain",
+            "example.com publishes DMARC in non-enforcing mode. Upgrade to p=quarantine or p=reject to stop Business Email Compromise.",
+            "Corporate Web & Domain",
+            "IN_APP"
+        );
+        alertRepo.saveAll(List.of(alert1, alert2));
     }
 }

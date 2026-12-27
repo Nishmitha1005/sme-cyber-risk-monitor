@@ -21,6 +21,7 @@ public class AssetService {
     private final DnsEmailAuditor dnsAuditor;
     private final CveMatcher cveMatcher;
     private final RiskScoringService riskScoringService;
+    private final PostureMonitorService postureMonitorService;
 
     public AssetService(
         AssetRepository assetRepo,
@@ -30,7 +31,8 @@ public class AssetService {
         HttpHeaderAuditor headerAuditor,
         DnsEmailAuditor dnsAuditor,
         CveMatcher cveMatcher,
-        RiskScoringService riskScoringService
+        RiskScoringService riskScoringService,
+        PostureMonitorService postureMonitorService
     ) {
         this.assetRepo = assetRepo;
         this.scanRepo = scanRepo;
@@ -40,6 +42,7 @@ public class AssetService {
         this.dnsAuditor = dnsAuditor;
         this.cveMatcher = cveMatcher;
         this.riskScoringService = riskScoringService;
+        this.postureMonitorService = postureMonitorService;
     }
 
     public List<Asset> getAllAssets() {
@@ -82,7 +85,7 @@ public class AssetService {
             allFindings.add(f);
         }
 
-        // 2. SSL/TLS Audit (Check port 443 if open or web asset)
+        // 2. SSL/TLS Audit + 5-Vector Failure Analysis
         boolean hasHttps = portReport.openPorts().contains(443) || asset.getType() == AssetType.DOMAIN || asset.getType() == AssetType.WEB_APP;
         if (hasHttps) {
             SslTlsAuditor.SslReport sslReport = sslAuditor.inspect(host, 443);
@@ -90,6 +93,10 @@ public class AssetService {
             scan.setSslDaysRemaining(sslReport.daysRemaining());
             scan.setSslIssuer(sslReport.issuer());
             scan.setSslProtocol(sslReport.protocol());
+            scan.setSslFailureCategory(sslReport.failureCategory());
+            scan.setSslRootCause(sslReport.rootCauseAnalysis());
+            scan.setSslSignatureAlgorithm(sslReport.signatureAlgorithm());
+            scan.setSslKeyBits(sslReport.keyBits());
             for (Finding f : sslReport.findings()) {
                 scan.addFinding(f);
                 allFindings.add(f);
@@ -99,6 +106,10 @@ public class AssetService {
             scan.setSslDaysRemaining(0);
             scan.setSslIssuer("N/A");
             scan.setSslProtocol("N/A");
+            scan.setSslFailureCategory("NOT_APPLICABLE");
+            scan.setSslRootCause("No HTTPS listener on port 443 (non-web or internal host).");
+            scan.setSslSignatureAlgorithm("N/A");
+            scan.setSslKeyBits(0);
         }
 
         // 3. HTTP Headers Audit
@@ -133,7 +144,7 @@ public class AssetService {
             scan.setEmailSpoofable(false);
         }
 
-        // 5. CVE Matcher
+        // 5. CVE Matcher (Offline Catalog + Live NIST NVD API 2.0 Cache)
         List<Finding> cveFindings = cveMatcher.matchBanners(detectedServerBanner, portReport.openPorts());
         for (Finding f : cveFindings) {
             scan.addFinding(f);
@@ -158,6 +169,10 @@ public class AssetService {
         asset.setCurrentRiskScore(eval.riskScore());
         asset.setCurrentRiskLevel(eval.riskLevel());
         assetRepo.save(asset);
+
+        // Phase-2: Evaluate threshold alerts & record posture snapshot
+        postureMonitorService.evaluateScanAlerts(savedScan);
+        postureMonitorService.recordSnapshot("MANUAL");
 
         return savedScan;
     }

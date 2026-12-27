@@ -3,6 +3,7 @@ package com.sme.cyberrisk.controller;
 import com.sme.cyberrisk.model.ScanResult;
 import com.sme.cyberrisk.repository.ScanResultRepository;
 import com.sme.cyberrisk.service.AssetService;
+import com.sme.cyberrisk.service.ScheduledAuditService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -14,10 +15,12 @@ public class ScanController {
 
     private final AssetService assetService;
     private final ScanResultRepository scanRepo;
+    private final ScheduledAuditService scheduledAuditService;
 
-    public ScanController(AssetService assetService, ScanResultRepository scanRepo) {
+    public ScanController(AssetService assetService, ScanResultRepository scanRepo, ScheduledAuditService scheduledAuditService) {
         this.assetService = assetService;
         this.scanRepo = scanRepo;
+        this.scheduledAuditService = scheduledAuditService;
     }
 
     @PostMapping("/run/{assetId}")
@@ -36,9 +39,9 @@ public class ScanController {
     @PostMapping("/run-all")
     public String runAllScans(RedirectAttributes redirectAttributes) {
         try {
-            var results = assetService.runAllScans();
+            var results = scheduledAuditService.executeBatchAudit("MANUAL");
             redirectAttributes.addFlashAttribute("successMessage",
-                "Company-wide security audit completed across " + results.size() + " active assets!");
+                "Company-wide security audit completed across " + results.size() + " active assets! Posture trend updated.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Batch scan error: " + e.getMessage());
         }

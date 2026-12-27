@@ -1,6 +1,7 @@
 package com.sme.cyberrisk.controller;
 
 import com.sme.cyberrisk.service.ComplianceService;
+import com.sme.cyberrisk.service.PostureMonitorService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -11,9 +12,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ComplianceController {
 
     private final ComplianceService complianceService;
+    private final PostureMonitorService postureMonitorService;
 
-    public ComplianceController(ComplianceService complianceService) {
+    public ComplianceController(ComplianceService complianceService, PostureMonitorService postureMonitorService) {
         this.complianceService = complianceService;
+        this.postureMonitorService = postureMonitorService;
     }
 
     @GetMapping
@@ -28,7 +31,8 @@ public class ComplianceController {
                                @RequestParam("status") String status,
                                RedirectAttributes redirectAttributes) {
         complianceService.updateStatus(id, status);
-        redirectAttributes.addFlashAttribute("successMessage", "Compliance control updated. Risk scores recalculated.");
+        postureMonitorService.recordSnapshot("COMPLIANCE_UPDATE");
+        redirectAttributes.addFlashAttribute("successMessage", "Compliance control updated. Risk scores and trend history recalculated.");
         return "redirect:/compliance";
     }
 }

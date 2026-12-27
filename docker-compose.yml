@@ -1,0 +1,18 @@
+services:
+  sme-cyber-risk-monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sme-cyber-risk-monitor
+    ports:
+      - "8085:8085"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - SERVER_PORT=8085
+      - SME_NVD_ENABLED=true
+      - SME_NVD_API_KEY=${SME_NVD_API_KEY:-}
+      - SME_SCHEDULER_ENABLED=true
+      - SME_SCHEDULER_CRON=0 0 2 * * ?
+      - SME_ALERTS_HEALTH_THRESHOLD=70
+    restart: unless-stopped

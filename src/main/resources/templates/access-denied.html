@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Access Restricted')}"></head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen font-sans antialiased">
+    <header th:replace="~{layout/base :: navbar}"></header>
+
+    <main class="flex-grow flex items-center justify-center p-6">
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 max-w-md w-full p-8 text-center space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-red-100 text-red-600 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <h1 class="text-xl font-black text-slate-900">Administrator Role Required</h1>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                Your current account (<strong>SME Owner</strong>) has read-only executive access to view posture dashboards, compliance status, remediation playbooks, and board reports.
+                Running active scans, modifying assets, or updating system configuration requires the <strong>IT Admin</strong> role.
+            </p>
+            <div class="pt-2 flex items-center justify-center space-x-3">
+                <a href="/dashboard" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition">
+                    Return to Dashboard
+                </a>
+                <form th:action="@{/logout}" method="post" class="inline">
+                    <button type="submit" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-4 py-2.5 rounded-lg transition cursor-pointer">
+                        Switch Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

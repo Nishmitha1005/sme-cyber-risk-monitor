@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{layout/base :: head('Asset Inventory')}"></head>
 <body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen font-sans antialiased">
     <header th:replace="~{layout/base :: navbar}"></header>
@@ -15,11 +15,14 @@
                 </h1>
                 <p class="text-sm text-slate-500 mt-1">Register company domains, web portals, public IPs, and internal hosts to continuously monitor security posture.</p>
             </div>
-            <button onclick="document.getElementById('addAssetModal').classList.remove('hidden')"
+            <button sec:authorize="hasRole('ADMIN')" onclick="document.getElementById('addAssetModal').classList.remove('hidden')"
                     class="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm transition cursor-pointer">
                 <i class="fa-solid fa-plus"></i>
                 <span>Register New Asset</span>
             </button>
+            <span sec:authorize="!hasRole('ADMIN')" class="text-xs bg-slate-100 text-slate-500 px-3 py-2 rounded-lg border border-slate-200 font-semibold">
+                <i class="fa-solid fa-eye mr-1"></i> Read-Only Executive Inventory
+            </span>
         </div>
 
         <!-- Inventory Table -->
@@ -77,16 +80,16 @@
                                       th:text="${asset.currentRiskLevel}">Medium</span>
                             </td>
                             <td class="py-3.5 px-4 text-right space-x-2">
-                                <form th:action="@{'/scan/run/' + ${asset.id}}" method="post" class="inline">
-                                    <button type="submit" class="text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 font-semibold text-xs px-2.5 py-1.5 rounded transition">
+                                <form sec:authorize="hasRole('ADMIN')" th:action="@{'/scan/run/' + ${asset.id}}" method="post" class="inline">
+                                    <button type="submit" class="text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 font-semibold text-xs px-2.5 py-1.5 rounded transition cursor-pointer">
                                         <i class="fa-solid fa-arrows-rotate mr-1"></i> Audit
                                     </button>
                                 </form>
                                 <a th:href="@{'/assets/' + ${asset.id}}" class="text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 text-xs px-2.5 py-1.5 rounded transition">
                                     Details
                                 </a>
-                                <form th:action="@{'/assets/' + ${asset.id} + '/delete'}" method="post" class="inline" onsubmit="return confirm('Are you sure you want to remove this asset?');">
-                                    <button type="submit" class="text-red-600 hover:text-red-800 text-xs p-1.5 rounded hover:bg-red-50 transition" title="Delete Asset">
+                                <form sec:authorize="hasRole('ADMIN')" th:action="@{'/assets/' + ${asset.id} + '/delete'}" method="post" class="inline" onsubmit="return confirm('Are you sure you want to remove this asset?');">
+                                    <button type="submit" class="text-red-600 hover:text-red-800 text-xs p-1.5 rounded hover:bg-red-50 transition cursor-pointer" title="Delete Asset">
                                         <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                 </form>
